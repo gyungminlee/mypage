@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>가계부로 이동</title>
+<!-- 루트 주소로 들어오면 가계부(budget/)로 바로 이동 -->
+<meta http-equiv="refresh" content="0; url=budget/">
+<link rel="canonical" href="budget/">
+<script>location.replace('budget/');</script>
+<style>
+  body { font-family: sans-serif; text-align: center; padding: 40px 16px; background: #f4f5f7; color: #1d1f23; }
+  @media (prefers-color-scheme: dark) { body { background: #111316; color: #eceef1; } a { color: #5b8cff; } }
+</style>
+</head>
+<body>
+  <p>가계부로 이동하고 있어요. 자동으로 넘어가지 않으면 <a href="budget/">여기</a>를 눌러 주세요.</p>
+</body>
+</html>
