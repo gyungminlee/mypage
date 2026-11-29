@@ -15,11 +15,14 @@
     --bg: #f4f5f7; --card: #ffffff; --text: #1d1f23; --sub: #6b7280; --line: #e5e7eb;
     --accent: #2f6fed; --income: #1a9e5c; --expense: #e5484d; --warn: #f59e0b;
     --radius: 14px;
+    /* 차트 색 (색약 구분 검증된 8색, 순서 고정) */
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; --s-other: #a3a9b2;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #111316; --card: #1b1e23; --text: #eceef1; --sub: #9aa1ab; --line: #2b2f36;
       --accent: #5b8cff; --income: #34c27a; --expense: #ff6b6f;
+      --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s-other: #5f6670;
     }
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -85,18 +88,42 @@
 
   .day { margin-bottom: 12px; }
   .day-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--sub); padding: 0 4px 6px; }
-  .tx { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-top: 1px solid var(--line); width: 100%; text-align: left; }
+  .tx { display: flex; align-items: center; gap: 10px; padding: 12px 4px; border-top: 1px solid var(--line); width: 100%; text-align: left; }
   .tx:first-child { border-top: none; }
-  .tx .cat { flex: 0 0 auto; font-size: 12px; padding: 3px 8px; border-radius: 99px; background: var(--bg); color: var(--sub); }
-  .tx .memo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tx .amt { font-weight: 600; }
+  .ico { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-size: 18px; line-height: 1; }
+  .ico.txt { font-size: 14px; font-weight: 700; color: var(--sub); }
+  .tx .cname { flex: 0 0 64px; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tx .info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .tx .memo, .tx .meth { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tx .meth { font-size: 12px; color: var(--sub); }
+  .tx .amt { font-weight: 600; white-space: nowrap; }
   .day .card { padding: 4px 12px; }
   .empty { text-align: center; color: var(--sub); padding: 40px 0; }
 
   .section-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
-  .stat-row { margin-bottom: 12px; }
-  .stat-row .top { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
-  .stat-row .top .pct { color: var(--sub); font-size: 12px; margin-left: 6px; }
+  .stat-ctrl { display: flex; gap: 8px; margin-bottom: 12px; }
+  .toggle { flex: 1; display: flex; background: var(--card); border-radius: 10px; padding: 3px; }
+  .toggle button { flex: 1; padding: 7px; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--sub); }
+  .toggle button.on { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .toggle button.on[data-v=expense] { color: var(--expense); } .toggle button.on[data-v=income] { color: var(--income); }
+  .stat-head { text-align: center; color: var(--sub); font-size: 13px; }
+  .donut-wrap { position: relative; width: 220px; max-width: 70vw; margin: 8px auto 16px; }
+  .donut-wrap svg { display: block; width: 100%; height: auto; }
+  .donut-wrap svg circle.slice { cursor: pointer; transition: opacity .15s; }
+  .donut-wrap.focus svg .slice:not(.hl) { opacity: .3; }
+  .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+  .donut-center span { font-size: 12px; color: var(--sub); }
+  .donut-center b { font-size: 17px; }
+  .cs-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 2px; border-top: 1px solid var(--line); text-align: left; }
+  .cs-row .sw { flex: 0 0 auto; width: 4px; height: 30px; border-radius: 2px; }
+  .cs-row .cname { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cs-row .pct { flex: 0 0 auto; width: 52px; text-align: right; color: var(--sub); font-size: 13px; }
+  .cs-row .right { flex: 0 0 auto; min-width: 96px; text-align: right; display: flex; flex-direction: column; }
+  .cs-row .right small { font-size: 11px; color: var(--sub); }
+  .cs-row .chev { color: var(--sub); font-size: 12px; transition: transform .2s; }
+  .cs-row.open .chev { transform: rotate(90deg); }
+  .cs-detail { padding: 4px 0 8px; }
+  .cs-detail .day-head { padding-top: 4px; }
   .trend { display: flex; align-items: flex-end; gap: 8px; height: 140px; }
   .trend .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; }
   .trend .bars { flex: 1; display: flex; align-items: flex-end; gap: 3px; width: 100%; justify-content: center; }
@@ -149,6 +176,7 @@
   .cat-pick { display: flex; flex-wrap: wrap; gap: 6px; }
   .cat-pick button { padding: 7px 12px; border-radius: 99px; background: var(--bg); font-size: 14px; border: 1px solid transparent; }
   .cat-pick button.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .cat-pick button .e { margin-right: 3px; }
   .sheet-actions { display: flex; gap: 8px; margin-top: 16px; }
   .sheet-actions .btn { flex: 1; padding: 13px; }
   .sheet-actions .btn.danger { flex: 0 0 auto; }
@@ -219,8 +247,16 @@
 
 <!-- 통계 -->
 <section id="tab-stats" hidden>
+  <div class="stat-ctrl">
+    <div class="toggle" id="statType"><button data-v="expense" class="on">지출</button><button data-v="income">수입</button></div>
+    <div class="toggle" id="statPeriod"><button data-v="month" class="on">월간</button><button data-v="year">연간</button></div>
+  </div>
   <div class="card">
-    <div class="section-title">카테고리별 지출</div>
+    <div class="stat-head" id="statHead"></div>
+    <div class="donut-wrap" id="donutWrap" hidden>
+      <svg id="donut" viewBox="0 0 200 200" role="img"></svg>
+      <div class="donut-center"><span id="donutLabel"></span><b class="num" id="donutTotal"></b></div>
+    </div>
     <div id="catStats"></div>
   </div>
   <div class="card">
@@ -288,6 +324,10 @@
       <div class="cat-pick" id="catPick"></div>
     </div>
     <div class="field">
+      <label>결제수단 <span style="opacity:.7">(선택)</span></label>
+      <div class="cat-pick" id="methodPick"></div>
+    </div>
+    <div class="field">
       <label for="fDate">날짜</label>
       <input id="fDate" type="date" required>
     </div>
@@ -350,6 +390,7 @@
           category: String(t.category || '기타'),
           date: t.date,
           memo: String(t.memo || ''),
+          method: String(t.method || ''),
           createdAt: t.createdAt || Date.now(),
         })),
       categories: {
@@ -383,6 +424,14 @@
   const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const parseAmount = s => parseInt(String(s).replace(/[^\d]/g, ''), 10) || 0;
   const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  const METHODS = ['신용카드', '체크카드', '현금', '페이', '계좌이체'];
+  const ICONS = {
+    '식비': '🍚', '카페·간식': '☕', '카페': '☕', '교통': '🚌', '주거·통신': '🏠', '생활용품': '🧺', '쇼핑': '🛍️',
+    '의료': '💊', '문화·여가': '🎬', '경조사': '🎁', '월급': '💰', '부수입': '💵', '용돈': '🧧', '이자': '🏦', '기타': '📌',
+    '술': '🍺', '운동': '💪', '미용': '💇', '교육': '📚', '구독': '📺', '여행': '✈️', '반려동물': '🐾', '의류': '👕', '저축': '🐷',
+  };
+  // 아이콘이 없는(직접 추가한) 카테고리는 첫 글자를 보여줌
+  const icon = c => ICONS[c] ? `<span class="ico">${ICONS[c]}</span>` : `<span class="ico txt">${esc(c.slice(0, 1))}</span>`;
 
   function toast(msg) {
     const t = $('#toast');
@@ -406,6 +455,8 @@
   let selectedDate = null; // 달력에서 선택한 날짜 (YYYY-MM-DD)
   let editingId = null;
   let formCategory = null;
+  let formMethod = '';
+  let statType = 'expense', statPeriod = 'month', statOpen = null;
 
   const monthTx = () => data.transactions.filter(t => t.date.startsWith(ym(cursor)));
   const sumBy = (list, type) => list.reduce((s, t) => s + (t.type === type ? t.amount : 0), 0);
@@ -466,7 +517,7 @@
 
     if (tab === 'calendar') renderCalendar(txs);
     if (tab === 'list') renderList(txs);
-    if (tab === 'stats') renderStats(txs);
+    if (tab === 'stats') renderStats();
     if (tab === 'settings') renderSettings();
   }
 
@@ -475,7 +526,7 @@
     const tf = $('#typeFilter').value;
     const list = txs
       .filter(t => tf === 'all' || t.type === tf)
-      .filter(t => !q || t.memo.toLowerCase().includes(q) || t.category.toLowerCase().includes(q))
+      .filter(t => !q || [t.memo, t.category, t.method].some(v => v.toLowerCase().includes(q)))
       .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
 
     const el = $('#list');
@@ -495,12 +546,16 @@
       const d = new Date(date + 'T00:00:00');
       const dayExp = sumBy(items, 'expense'), dayInc = sumBy(items, 'income');
       const totals = [dayInc ? `<span class="income">+${won(dayInc)}</span>` : '', dayExp ? `<span class="expense">-${won(dayExp)}</span>` : ''].filter(Boolean).join(' ');
-      html += `<div class="day"><div class="day-head"><span>${d.getDate()}일 (${WEEK[d.getDay()]})</span><span class="num">${totals}</span></div><div class="card">`;
+      html += `<div class="day"><div class="day-head"><span>${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEK[d.getDay()]})</span><span class="num">${totals}</span></div><div class="card">`;
       for (const t of items) {
         html += `<button class="tx" data-id="${esc(t.id)}">
-          <span class="cat">${esc(t.category)}</span>
-          <span class="memo">${esc(t.memo) || '<span style="color:var(--sub)">메모 없음</span>'}</span>
-          <span class="amt num ${t.type}">${t.type === 'income' ? '+' : '-'}${won(t.amount)}</span>
+          ${icon(t.category)}
+          <span class="cname">${esc(t.category)}</span>
+          <span class="info">
+            <span class="memo">${esc(t.memo) || '<span style="color:var(--sub)">메모 없음</span>'}</span>
+            ${t.method ? `<span class="meth">${esc(t.method)}</span>` : ''}
+          </span>
+          <span class="amt num ${t.type}">${t.type === 'income' ? '+' : '-'}${won(t.amount)}원</span>
         </button>`;
       }
       html += '</div></div>';
@@ -554,19 +609,75 @@
     }
   }
 
-  function renderStats(txs) {
-    const exp = txs.filter(t => t.type === 'expense');
-    const total = sumBy(exp, 'expense');
-    const byCat = {};
-    exp.forEach(t => (byCat[t.category] = (byCat[t.category] || 0) + t.amount));
-    const rows = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-    $('#catStats').innerHTML = rows.length
-      ? rows.map(([c, v]) => {
-          const p = (v / total) * 100;
-          return `<div class="stat-row"><div class="top"><span>${esc(c)}<span class="pct">${p.toFixed(1)}%</span></span><span class="num">${won(v)}원</span></div>
-            <div class="bar"><span style="width:${p}%;background:var(--expense)"></span></div></div>`;
-        }).join('')
-      : '<div class="empty" style="padding:16px 0">이번 달 지출이 없어요.</div>';
+  // 차트 색: 금액 순서대로 1~7번 색, 8번째부터는 회색("그 외")으로 묶음
+  const SLOTS = 7;
+  const sliceColor = i => i < SLOTS ? `var(--s${i + 1})` : 'var(--s-other)';
+
+  function renderStats() {
+    document.querySelectorAll('#statType button').forEach(b => b.classList.toggle('on', b.dataset.v === statType));
+    document.querySelectorAll('#statPeriod button').forEach(b => b.classList.toggle('on', b.dataset.v === statPeriod));
+    const prefix = statPeriod === 'year' ? String(cursor.getFullYear()) : ym(cursor);
+    const label = statType === 'expense' ? '지출' : '수입';
+    const list = data.transactions.filter(t => t.type === statType && t.date.startsWith(prefix));
+    const total = list.reduce((s, t) => s + t.amount, 0);
+    $('#statHead').textContent = statPeriod === 'year' ? `${cursor.getFullYear()}년 전체 ${label}` : `${cursor.getFullYear()}년 ${cursor.getMonth() + 1}월 ${label}`;
+
+    const byCat = new Map();
+    list.forEach(t => {
+      const o = byCat.get(t.category) || { cat: t.category, sum: 0, items: [] };
+      o.sum += t.amount; o.items.push(t);
+      byCat.set(t.category, o);
+    });
+    const rows = [...byCat.values()].sort((a, b) => b.sum - a.sum);
+    if (statOpen && !byCat.has(statOpen)) statOpen = null;
+
+    const wrap = $('#donutWrap');
+    if (!rows.length) {
+      wrap.hidden = true;
+      $('#catStats').innerHTML = `<div class="empty" style="padding:24px 0">${label} 내역이 없어요.</div>`;
+    } else {
+      wrap.hidden = false;
+      wrap.classList.toggle('focus', !!statOpen);
+      $('#donutLabel').textContent = `총 ${label}`;
+      $('#donutTotal').textContent = won(total) + '원';
+
+      // 도넛 조각: 8번째 이후 카테고리는 "그 외" 한 조각으로 합침
+      const slices = rows.slice(0, SLOTS).map((r, i) => ({ ...r, color: sliceColor(i), label: r.cat }));
+      if (rows.length > SLOTS) {
+        const rest = rows.slice(SLOTS);
+        slices.push({ cat: null, label: `그 외 ${rest.length}개`, sum: rest.reduce((s, r) => s + r.sum, 0), color: 'var(--s-other)' });
+      }
+      const R = 70, C = 2 * Math.PI * R, GAP = slices.length > 1 ? 2 : 0;
+      let acc = 0, svg = '', labels = '';
+      for (const sl of slices) {
+        const frac = sl.sum / total, len = frac * C;
+        const hl = statOpen && sl.cat === statOpen ? ' hl' : '';
+        svg += `<circle class="slice${hl}" ${sl.cat ? `data-cat="${esc(sl.cat)}"` : ''} cx="100" cy="100" r="${R}" fill="none" stroke="${sl.color}" stroke-width="38"
+          stroke-dasharray="${Math.max(0, len - GAP)} ${C}" stroke-dashoffset="${-acc}" transform="rotate(-90 100 100)">
+          <title>${esc(sl.label)} ${(frac * 100).toFixed(1)}% · ${won(sl.sum)}원</title></circle>`;
+        if (frac >= 0.08) { // 큰 조각에만 비율 직접 표시
+          const a = ((acc + len / 2) / C) * 2 * Math.PI - Math.PI / 2;
+          const ink = sl.color === 'var(--s4)' ? '#0b0b0b' : '#fff';
+          labels += `<text class="slice${hl}" x="${100 + R * Math.cos(a)}" y="${100 + R * Math.sin(a)}" fill="${ink}" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central" pointer-events="none">${Math.round(frac * 100)}%</text>`;
+        }
+        acc += len;
+      }
+      $('#donut').innerHTML = svg + labels;
+      $('#donut').setAttribute('aria-label', `카테고리별 ${label} 비율`);
+
+      // 목록 (차트의 범례이자 표 역할)
+      $('#catStats').innerHTML = rows.map((r, i) => {
+        const open = r.cat === statOpen;
+        const items = [...r.items].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+        return `<button class="cs-row${open ? ' open' : ''}" data-cat="${esc(r.cat)}">
+            <i class="sw" style="background:${sliceColor(i)}"></i>${icon(r.cat)}
+            <span class="cname">${esc(r.cat)}</span>
+            <span class="pct num">${((r.sum / total) * 100).toFixed(1)}%</span>
+            <span class="right"><small>${r.items.length}건</small><b class="num ${statType}">${won(r.sum)}원</b></span>
+            <span class="chev">›</span>
+          </button>${open ? `<div class="cs-detail">${renderDayGroups(items)}</div>` : ''}`;
+      }).join('');
+    }
 
     const months = [];
     for (let i = 5; i >= 0; i--) {
@@ -605,7 +716,13 @@
     // 수정 중인 내역의 카테고리가 이미 삭제된 경우에도 선택지로 보여줌
     const shown = formCategory && !cats.includes(formCategory) ? [...cats, formCategory] : cats;
     $('#catPick').innerHTML = shown
-      .map(c => `<button type="button" class="${c === formCategory ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`)
+      .map(c => `<button type="button" class="${c === formCategory ? 'on' : ''}" data-cat="${esc(c)}">${ICONS[c] ? `<span class="e">${ICONS[c]}</span>` : ''}${esc(c)}</button>`)
+      .join('');
+  }
+
+  function renderMethodPick() {
+    $('#methodPick').innerHTML = METHODS
+      .map(m => `<button type="button" class="${m === formMethod ? 'on' : ''}" data-method="${m}">${m}</button>`)
       .join('');
   }
 
@@ -621,8 +738,12 @@
     $('#fDate').value = tx ? tx.date : defDate;
     $('#fMemo').value = tx ? tx.memo : '';
     formCategory = tx ? tx.category : null;
+    // 새 내역의 결제수단은 마지막으로 쓴 지출 결제수단을 기본값으로
+    const lastExp = [...data.transactions].filter(t => t.type === 'expense' && t.method).sort((a, b) => b.createdAt - a.createdAt)[0];
+    formMethod = tx ? tx.method : lastExp ? lastExp.method : '';
     $('#formErr').textContent = '';
     renderCatPick();
+    renderMethodPick();
     dlg.showModal();
     if (!tx) setTimeout(() => $('#fAmount').focus(), 50);
   }
@@ -636,7 +757,7 @@
     if (!formCategory) return ($('#formErr').textContent = '카테고리를 선택해 주세요.');
     if (!date) return ($('#formErr').textContent = '날짜를 선택해 주세요.');
 
-    const fields = { type: formType(), amount, category: formCategory, date, memo: $('#fMemo').value.trim() };
+    const fields = { type: formType(), amount, category: formCategory, date, memo: $('#fMemo').value.trim(), method: formMethod };
     if (editingId) {
       Object.assign(data.transactions.find(t => t.id === editingId), fields);
       toast('수정했어요');
@@ -667,6 +788,12 @@
     $('#catPick').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
   });
   bindAmountInput($('#fAmount'));
+  $('#methodPick').addEventListener('click', e => {
+    const b = e.target.closest('[data-method]');
+    if (!b) return;
+    formMethod = formMethod === b.dataset.method ? '' : b.dataset.method; // 다시 누르면 선택 해제
+    renderMethodPick();
+  });
 
   // ---------- 이벤트 ----------
   $('#prevMonth').addEventListener('click', () => { cursor.setMonth(cursor.getMonth() - 1); render(); });
@@ -684,6 +811,22 @@
   $('#dayDetail').addEventListener('click', e => {
     const b = e.target.closest('.tx');
     if (b) openForm(data.transactions.find(t => t.id === b.dataset.id));
+  });
+  $('#statType').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    statType = b.dataset.v; statOpen = null; renderStats();
+  });
+  $('#statPeriod').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    statPeriod = b.dataset.v; statOpen = null; renderStats();
+  });
+  $('#tab-stats').addEventListener('click', e => {
+    const tx = e.target.closest('.tx');
+    if (tx) return openForm(data.transactions.find(t => t.id === tx.dataset.id));
+    const c = e.target.closest('[data-cat]');
+    if (!c) return;
+    statOpen = statOpen === c.dataset.cat ? null : c.dataset.cat; // 카테고리를 누르면 해당 내역 펼치기
+    renderStats();
   });
   const goBudget = () => { tab = 'settings'; render(); $('#budgetInput').focus(); };
   $('#budgetCta').addEventListener('click', goBudget);
@@ -740,9 +883,9 @@
   $('#exportCsv').addEventListener('click', () => {
     const q = v => `"${String(v).replace(/"/g, '""')}"`;
     const rows = [...data.transactions].sort((a, b) => a.date.localeCompare(b.date))
-      .map(t => [t.date, t.type === 'income' ? '수입' : '지출', t.category, t.amount, t.memo].map(q).join(','));
+      .map(t => [t.date, t.type === 'income' ? '수입' : '지출', t.category, t.amount, t.method, t.memo].map(q).join(','));
     // 엑셀에서 한글이 깨지지 않도록 BOM 추가
-    download(`가계부-${ymd(new Date())}.csv`, '﻿' + ['날짜,구분,카테고리,금액,메모', ...rows].join('\r\n'), 'text/csv');
+    download(`가계부-${ymd(new Date())}.csv`, '﻿' + ['날짜,구분,카테고리,금액,결제수단,메모', ...rows].join('\r\n'), 'text/csv');
   });
   $('#importJson').addEventListener('click', () => $('#importFile').click());
   $('#importFile').addEventListener('change', async e => {
