@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="가계부">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>나의 가계부</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -192,6 +193,12 @@
     opacity: 0; pointer-events: none; transition: opacity .2s;
   }
   .toast.show { opacity: .95; }
+  .install-banner { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1.5px dashed var(--accent); border-radius: var(--radius); padding: 10px 8px 10px 14px; margin-bottom: 12px; }
+  .install-banner span { flex: 1; font-size: 17px; }
+  .install-banner .btn { padding: 7px 12px; }
+  .install-banner .x { width: 32px; height: 32px; border-radius: 50%; color: var(--sub); font-size: 20px; }
+  .steps { padding-left: 22px; line-height: 1.7; }
+  .steps b { color: var(--accent); }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -205,6 +212,12 @@
     <button id="nextMonth" aria-label="다음 달">›</button>
   </div>
 </header>
+
+<div class="install-banner" id="installBanner" hidden>
+  <span>📲 앱으로 설치할 수 있어요</span>
+  <button class="btn" id="bannerGo">설치</button>
+  <button class="x" id="bannerClose" aria-label="닫기">×</button>
+</div>
 
 <section class="card">
   <div class="summary">
@@ -272,6 +285,10 @@
 
 <!-- 설정 -->
 <section id="tab-settings" hidden>
+  <div class="card" id="installCard">
+    <div class="section-title">휴대폰에 앱으로 설치</div>
+    <div id="installBody"></div>
+  </div>
   <div class="card">
     <div class="section-title">월 예산</div>
     <div class="hint" style="margin:-6px 0 10px">매달 같은 금액이 적용돼요. 지출 합계를 기준으로 계산해요.</div>
@@ -912,6 +929,66 @@
     save(); render(); toast('모두 삭제했어요');
   });
 
+  // ---------- 앱 설치 ----------
+  let deferredPrompt = null; // 안드로이드 크롬 등에서 받는 설치 요청
+  const ua = navigator.userAgent;
+  const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isSamsung = /SamsungBrowser/i.test(ua);
+  const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const BANNER_KEY = 'budget-install-banner-closed';
+  const bannerClosed = () => { try { return localStorage.getItem(BANNER_KEY) === '1'; } catch { return false; } };
+
+  function renderInstall() {
+    const body = $('#installBody');
+    $('#installBanner').hidden = isStandalone() || bannerClosed();
+    if (isStandalone()) {
+      body.innerHTML = '<div>이미 앱으로 쓰고 있어요 ✅</div>';
+    } else if (deferredPrompt) {
+      body.innerHTML = '<button class="btn" id="installBtn" style="width:100%">홈 화면에 설치하기</button><div class="hint">설치하면 앱처럼 전체 화면으로 열리고, 인터넷이 없어도 열 수 있어요.</div>';
+    } else if (isIOS) {
+      body.innerHTML = `<ol class="steps">
+        <li><b>Safari</b>에서 이 페이지를 열어요.</li>
+        <li>아래쪽 <b>공유 버튼</b>(네모에서 화살표가 위로 나온 모양)을 눌러요.</li>
+        <li>목록을 내려서 <b>홈 화면에 추가</b>를 눌러요.</li>
+        <li>오른쪽 위 <b>추가</b>를 누르면 끝!</li></ol>`;
+    } else if (isSamsung) {
+      body.innerHTML = `<ol class="steps">
+        <li>아래쪽 <b>메뉴(☰)</b>를 눌러요.</li>
+        <li><b>현재 페이지 추가</b>(또는 페이지 추가)를 눌러요.</li>
+        <li><b>홈 화면</b>을 고르면 끝!</li></ol>
+        <div class="hint">메뉴 이름은 브라우저 버전에 따라 조금 다를 수 있어요. 주소창 옆에 설치(⬇) 아이콘이 보이면 그걸 눌러도 돼요.</div>`;
+    } else {
+      body.innerHTML = `<ol class="steps">
+        <li>오른쪽 위 <b>점 세 개(⋮)</b> 메뉴를 눌러요.</li>
+        <li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요.</li>
+        <li><b>설치</b>를 누르면 끝!</li></ol>
+        <div class="hint">메뉴에 보이지 않으면 크롬 브라우저로 열어 보세요.</div>`;
+    }
+  }
+
+  async function doInstall() {
+    if (!deferredPrompt) { tab = 'settings'; render(); $('#installCard').scrollIntoView({ behavior: 'smooth' }); return; }
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice.catch(() => {});
+    deferredPrompt = null;
+    renderInstall();
+  }
+
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; renderInstall(); });
+  window.addEventListener('appinstalled', () => { deferredPrompt = null; toast('설치했어요! 홈 화면에서 열어 보세요'); renderInstall(); });
+  $('#bannerGo').addEventListener('click', doInstall);
+  $('#bannerClose').addEventListener('click', () => {
+    try { localStorage.setItem(BANNER_KEY, '1'); } catch {}
+    renderInstall();
+  });
+  $('#installBody').addEventListener('click', e => { if (e.target.id === 'installBtn') doInstall(); });
+
+  // 오프라인에서도 열리도록 서비스 워커 등록 (http(s)에서만)
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(err => console.warn('서비스 워커 등록 실패', err));
+  }
+
+  renderInstall();
   render();
 })();
 </script>
