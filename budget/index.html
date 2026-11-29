@@ -10,6 +10,9 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <title>나의 가계부</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
 <style>
   :root {
     --bg: #f4f5f7; --card: #ffffff; --text: #1d1f23; --sub: #6b7280; --line: #e5e7eb;
@@ -28,8 +31,9 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: var(--bg); color: var(--text); }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
-    font-size: 15px; line-height: 1.45;
+    /* 만백이 툰과 같은 손글씨체(개구체). 글자가 작게 보이는 서체라 기본 크기를 키움 */
+    font-family: 'Gaegu', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 18px; line-height: 1.4;
     max-width: 520px; margin: 0 auto; min-height: 100vh;
     padding: env(safe-area-inset-top) 16px calc(96px + env(safe-area-inset-bottom));
   }
@@ -38,7 +42,7 @@
   .num { font-variant-numeric: tabular-nums; }
 
   header { display: flex; align-items: center; justify-content: space-between; padding: 16px 0 12px; }
-  header h1 { font-size: 20px; font-weight: 700; }
+  header h1 { font-size: 24px; font-weight: 700; }
   .month-nav { display: flex; align-items: center; gap: 4px; }
   .month-nav button { width: 36px; height: 36px; border-radius: 50%; font-size: 18px; }
   .month-nav button:hover { background: var(--line); }
@@ -46,11 +50,11 @@
 
   .card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
   .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
-  .summary .label { font-size: 12px; color: var(--sub); }
-  .summary .value { font-size: 16px; font-weight: 700; word-break: keep-all; }
+  .summary .label { font-size: 14px; color: var(--sub); }
+  .summary .value { font-size: 19px; font-weight: 700; word-break: keep-all; }
   .income { color: var(--income); } .expense { color: var(--expense); }
 
-  .budget { cursor: pointer; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+  .budget { cursor: pointer; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 16px; }
   .budget-row { display: flex; justify-content: space-between; color: var(--sub); margin-bottom: 6px; }
   .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
   .bar > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s; }
@@ -58,23 +62,23 @@
 
   .bar { position: relative; }
   .bar .today-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); opacity: .55; border-radius: 0; }
-  .budget-daily { margin-top: 8px; font-size: 13px; color: var(--text); }
+  .budget-daily { margin-top: 8px; font-size: 16px; color: var(--text); }
   .budget-daily b { color: var(--accent); }
   .budget-daily .warn-text { color: var(--expense); }
   .budget-cta { display: block; width: 100%; margin-top: 14px; padding: 10px; border: 1.5px dashed var(--line); border-radius: 10px; color: var(--sub); font-weight: 600; }
 
   .cal { padding: 12px 6px 8px; }
   .cal-week, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
-  .cal-week span { text-align: center; font-size: 12px; color: var(--sub); padding-bottom: 6px; }
+  .cal-week span { text-align: center; font-size: 14px; color: var(--sub); padding-bottom: 6px; }
   .cal-week .sat, .cal-cell.sat .d { color: var(--accent); }
   .cal-week .sun, .cal-cell.sun .d { color: var(--expense); }
   .cal-cell { min-height: 62px; padding: 4px 0; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 1px; border: 1.5px solid transparent; }
-  .cal-cell .d { width: 26px; height: 26px; line-height: 26px; border-radius: 50%; text-align: center; font-size: 14px; }
+  .cal-cell .d { width: 26px; height: 26px; line-height: 26px; border-radius: 50%; text-align: center; font-size: 17px; }
   .cal-cell.today .d { background: var(--accent); color: #fff !important; font-weight: 700; }
   .cal-cell.sel { background: var(--bg); border-color: var(--line); }
-  .cal-cell .ai, .cal-cell .ae { font-size: 10.5px; letter-spacing: -0.3px; white-space: nowrap; line-height: 1.25; }
+  .cal-cell .ai, .cal-cell .ae { font-size: 13px; letter-spacing: -0.3px; white-space: nowrap; line-height: 1.25; }
   .cal-cell .ai { color: var(--income); } .cal-cell .ae { color: var(--expense); }
-  .cal-total { display: flex; justify-content: space-between; font-size: 12px; color: var(--sub); padding: 8px 8px 0; border-top: 1px solid var(--line); margin-top: 6px; }
+  .cal-total { display: flex; justify-content: space-between; font-size: 14px; color: var(--sub); padding: 8px 8px 0; border-top: 1px solid var(--line); margin-top: 6px; }
 
   .tabs { display: flex; background: var(--card); border-radius: var(--radius); padding: 4px; margin-bottom: 12px; }
   .tabs button { flex: 1; padding: 8px; border-radius: 10px; font-weight: 600; color: var(--sub); }
@@ -87,40 +91,40 @@
   .filter select { flex: 0 0 auto; }
 
   .day { margin-bottom: 12px; }
-  .day-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--sub); padding: 0 4px 6px; }
+  .day-head { display: flex; justify-content: space-between; font-size: 16px; color: var(--sub); padding: 0 4px 6px; }
   .tx { display: flex; align-items: center; gap: 10px; padding: 12px 4px; border-top: 1px solid var(--line); width: 100%; text-align: left; }
   .tx:first-child { border-top: none; }
   .ico { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-size: 18px; line-height: 1; }
-  .ico.txt { font-size: 14px; font-weight: 700; color: var(--sub); }
-  .tx .cname { flex: 0 0 64px; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ico.txt { font-size: 17px; font-weight: 700; color: var(--sub); }
+  .tx .cname { flex: 0 0 64px; font-weight: 600; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tx .info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .tx .memo, .tx .meth { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tx .meth { font-size: 12px; color: var(--sub); }
+  .tx .meth { font-size: 14px; color: var(--sub); }
   .tx .amt { font-weight: 600; white-space: nowrap; }
   .day .card { padding: 4px 12px; }
   .empty { text-align: center; color: var(--sub); padding: 40px 0; }
 
-  .section-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+  .section-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
   .stat-ctrl { display: flex; gap: 8px; margin-bottom: 12px; }
   .toggle { flex: 1; display: flex; background: var(--card); border-radius: 10px; padding: 3px; }
-  .toggle button { flex: 1; padding: 7px; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--sub); }
+  .toggle button { flex: 1; padding: 7px; border-radius: 8px; font-weight: 600; font-size: 17px; color: var(--sub); }
   .toggle button.on { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .toggle button.on[data-v=expense] { color: var(--expense); } .toggle button.on[data-v=income] { color: var(--income); }
-  .stat-head { text-align: center; color: var(--sub); font-size: 13px; }
+  .stat-head { text-align: center; color: var(--sub); font-size: 16px; }
   .donut-wrap { position: relative; width: 220px; max-width: 70vw; margin: 8px auto 16px; }
   .donut-wrap svg { display: block; width: 100%; height: auto; }
   .donut-wrap svg circle.slice { cursor: pointer; transition: opacity .15s; }
   .donut-wrap.focus svg .slice:not(.hl) { opacity: .3; }
   .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
-  .donut-center span { font-size: 12px; color: var(--sub); }
-  .donut-center b { font-size: 17px; }
+  .donut-center span { font-size: 14px; color: var(--sub); }
+  .donut-center b { font-size: 20px; }
   .cs-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 2px; border-top: 1px solid var(--line); text-align: left; }
   .cs-row .sw { flex: 0 0 auto; width: 4px; height: 30px; border-radius: 2px; }
   .cs-row .cname { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cs-row .pct { flex: 0 0 auto; width: 52px; text-align: right; color: var(--sub); font-size: 13px; }
+  .cs-row .pct { flex: 0 0 auto; width: 52px; text-align: right; color: var(--sub); font-size: 16px; }
   .cs-row .right { flex: 0 0 auto; min-width: 96px; text-align: right; display: flex; flex-direction: column; }
-  .cs-row .right small { font-size: 11px; color: var(--sub); }
-  .cs-row .chev { color: var(--sub); font-size: 12px; transition: transform .2s; }
+  .cs-row .right small { font-size: 13px; color: var(--sub); }
+  .cs-row .chev { color: var(--sub); font-size: 14px; transition: transform .2s; }
   .cs-row.open .chev { transform: rotate(90deg); }
   .cs-detail { padding: 4px 0 8px; }
   .cs-detail .day-head { padding-top: 4px; }
@@ -129,8 +133,8 @@
   .trend .bars { flex: 1; display: flex; align-items: flex-end; gap: 3px; width: 100%; justify-content: center; }
   .trend .bars span { width: 40%; max-width: 16px; border-radius: 4px 4px 0 0; min-height: 2px; }
   .trend .bars .i { background: var(--income); } .trend .bars .e { background: var(--expense); }
-  .trend .m { font-size: 11px; color: var(--sub); }
-  .legend { display: flex; gap: 12px; font-size: 12px; color: var(--sub); margin-top: 8px; justify-content: center; }
+  .trend .m { font-size: 13px; color: var(--sub); }
+  .legend { display: flex; gap: 12px; font-size: 14px; color: var(--sub); margin-top: 8px; justify-content: center; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
 
   .set-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
@@ -140,11 +144,11 @@
   .btn.danger { background: transparent; color: var(--expense); border: 1px solid var(--expense); }
   .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 6px 5px 10px; border-radius: 99px; background: var(--bg); font-size: 13px; }
-  .chip button { width: 20px; height: 20px; border-radius: 50%; color: var(--sub); font-size: 14px; line-height: 1; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 6px 5px 10px; border-radius: 99px; background: var(--bg); font-size: 16px; }
+  .chip button { width: 20px; height: 20px; border-radius: 50%; color: var(--sub); font-size: 17px; line-height: 1; }
   .chip button:hover { background: var(--line); }
-  .hint { font-size: 12px; color: var(--sub); margin-top: 6px; }
-  .sub-title { font-size: 13px; color: var(--sub); margin: 4px 0 8px; }
+  .hint { font-size: 14px; color: var(--sub); margin-top: 6px; }
+  .sub-title { font-size: 16px; color: var(--sub); margin: 4px 0 8px; }
 
   .fab {
     position: fixed; right: max(20px, calc(50% - 240px)); bottom: calc(24px + env(safe-area-inset-bottom));
@@ -159,7 +163,7 @@
   dialog::backdrop { background: rgba(0,0,0,.4); }
   @media (min-width: 560px) { dialog { margin: auto; border-radius: 20px; } }
   .sheet { padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
-  .sheet h2 { font-size: 17px; margin-bottom: 14px; }
+  .sheet h2 { font-size: 20px; margin-bottom: 14px; }
   .seg { display: flex; background: var(--bg); border-radius: 10px; padding: 4px; margin-bottom: 14px; }
   .seg label { flex: 1; text-align: center; }
   .seg input { display: none; }
@@ -168,23 +172,23 @@
   .seg input[value=expense]:checked + span { color: var(--expense); }
   .seg input[value=income]:checked + span { color: var(--income); }
   .field { margin-bottom: 12px; }
-  .field > label { display: block; font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+  .field > label { display: block; font-size: 14px; color: var(--sub); margin-bottom: 4px; }
   .field input, .field select {
     width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
   }
-  .field input.amount { font-size: 22px; font-weight: 700; text-align: right; }
+  .field input.amount { font-size: 26px; font-weight: 700; text-align: right; }
   .cat-pick { display: flex; flex-wrap: wrap; gap: 6px; }
-  .cat-pick button { padding: 7px 12px; border-radius: 99px; background: var(--bg); font-size: 14px; border: 1px solid transparent; }
+  .cat-pick button { padding: 7px 12px; border-radius: 99px; background: var(--bg); font-size: 17px; border: 1px solid transparent; }
   .cat-pick button.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .cat-pick button .e { margin-right: 3px; }
   .sheet-actions { display: flex; gap: 8px; margin-top: 16px; }
   .sheet-actions .btn { flex: 1; padding: 13px; }
   .sheet-actions .btn.danger { flex: 0 0 auto; }
-  .err { color: var(--expense); font-size: 13px; min-height: 18px; }
+  .err { color: var(--expense); font-size: 16px; min-height: 18px; }
 
   .toast {
     position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-    background: #222; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 14px;
+    background: #222; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 17px;
     opacity: 0; pointer-events: none; transition: opacity .2s;
   }
   .toast.show { opacity: .95; }
@@ -658,7 +662,7 @@
         if (frac >= 0.08) { // 큰 조각에만 비율 직접 표시
           const a = ((acc + len / 2) / C) * 2 * Math.PI - Math.PI / 2;
           const ink = sl.color === 'var(--s4)' ? '#0b0b0b' : '#fff';
-          labels += `<text class="slice${hl}" x="${100 + R * Math.cos(a)}" y="${100 + R * Math.sin(a)}" fill="${ink}" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central" pointer-events="none">${Math.round(frac * 100)}%</text>`;
+          labels += `<text class="slice${hl}" x="${100 + R * Math.cos(a)}" y="${100 + R * Math.sin(a)}" fill="${ink}" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" pointer-events="none">${Math.round(frac * 100)}%</text>`;
         }
         acc += len;
       }
